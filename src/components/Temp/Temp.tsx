@@ -2,6 +2,17 @@ import type { RootState } from "@/store";
 import type { NormKey, RowResult } from "@/utils/metricsSelector";
 import { selectPeriodMetrics } from "@/utils/metricsSelector";
 import { useSelector } from "react-redux";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import Sparkline from "./Sparkline";
 import styles from "./Temp.module.scss";
 
 const FIELD_NAMES: Record<string, string> = {
@@ -20,8 +31,14 @@ const FIELD_NAMES: Record<string, string> = {
 };
 
 const MONTH_NAMES = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+  "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
+  "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек",
+];
+
+const COLORS = [
+  "#088F52", "#D14B6A", "#87A922", "#E29300", "#008FEA",
+  "#838EA3", "#B5799F", "#786FA1", "#F472B1", "#60A5FA",
+  "#FBBF24", "#34D399",
 ];
 
 type MonthTableProps = {
@@ -64,9 +81,14 @@ const MonthTable = ({ label, data }: MonthTableProps) => {
 type ComparisonTableProps = {
   current: RowResult["current"];
   prev: RowResult["prev"];
+  sparkData: { month: string; [key: string]: number }[];
 };
 
-const ComparisonTable = ({ current, prev }: ComparisonTableProps) => {
+const ComparisonTable = ({
+  current,
+  prev,
+  sparkData,
+}: ComparisonTableProps) => {
   const metrics: NormKey[] = Object.keys(current.metrics) as NormKey[];
 
   return (
@@ -76,10 +98,11 @@ const ComparisonTable = ({ current, prev }: ComparisonTableProps) => {
           <th className={styles["name-col"]}>Разность</th>
           <th>%</th>
           <th>Δ</th>
+          <th>Тренд</th>
         </tr>
       </thead>
       <tbody>
-        {metrics.map((key) => {
+        {metrics.map((key, index) => {
           const curVal = current.metrics[key].percentHours;
           const prevVal = prev.metrics[key].percentHours;
           const diff = Number((curVal - prevVal).toFixed(2));
@@ -92,6 +115,13 @@ const ComparisonTable = ({ current, prev }: ComparisonTableProps) => {
               <td>{diff.toFixed(2)}</td>
               <td>{pct.toFixed(2)}</td>
               <td>{isUp ? "↑" : isDown ? "↓" : "—"}</td>
+              <td>
+                <Sparkline
+                  data={sparkData}
+                  key_={key}
+                  color={COLORS[index % COLORS.length]}
+                />
+              </td>
             </tr>
           );
         })}
@@ -106,6 +136,7 @@ const ComparisonTable = ({ current, prev }: ComparisonTableProps) => {
                 <td>{diff.toFixed(2)}</td>
                 <td>{pct.toFixed(2)}</td>
                 <td>{diff > 0 ? "↑" : diff < 0 ? "↓" : "—"}</td>
+                <td></td>
               </>
             );
           })()}
@@ -113,6 +144,11 @@ const ComparisonTable = ({ current, prev }: ComparisonTableProps) => {
       </tbody>
     </table>
   );
+};
+
+type ChartData = {
+  month: string;
+  [key: string]: number | string;
 };
 
 const Temp = () => {
@@ -125,19 +161,60 @@ const Temp = () => {
 
   if (!data?.length) return null;
 
+  const sparkData: ChartData[] = data.map((item) => {
+    const point: ChartData = { month: MONTH_NAMES[item.month - 1] };
+    Object.keys(item.current.metrics).forEach((key) => {
+      const curVal = item.current.metrics[key as NormKey].percentHours;
+      const prevVal = item.prev.metrics[key as NormKey].percentHours;
+      point[key] = Number((curVal - prevVal).toFixed(2));
+    });
+    return point;
+  });
+
+  const metrics: NormKey[] = Object.keys(data[0].current.metrics) as NormKey[];
+
   return (
     <div className={styles.container}>
       <h3>Параметры</h3>
+
       {data.map((item) => (
         <div key={item.month} className={styles["month-row"]}>
           <h4>{MONTH_NAMES[item.month - 1]}</h4>
           <div className={styles["tables-row"]}>
             <MonthTable label={`${prevYear} г.`} data={item.prev} />
             <MonthTable label={`${currentYear} г.`} data={item.current} />
-            <ComparisonTable current={item.current} prev={item.prev} />
+            <ComparisonTable
+              current={item.current}
+              prev={item.prev}
+              sparkData={sparkData}
+            />
           </div>
         </div>
       ))}
+
+      <h3>Динамика разностей по месяцам</h3>
+      <div className={styles.chart}>
+        <ResponsiveContainer width="100%" height={400}>
+          <LineChart data={sparkData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="month" />
+            <YAxis />
+            <Tooltip />
+            <Legend />
+            {metrics.map((key, index) => (
+              <Line
+                key={key}
+                type="monotone"
+                dataKey={key}
+                name={FIELD_NAMES[key] || key}
+                stroke={COLORS[index % COLORS.length]}
+                strokeWidth={2}
+                dot={{ r: 4 }}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 };
