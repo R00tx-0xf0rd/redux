@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "name": "Run TS File",
+      "request": "launch",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite-node", "${file}"],
+      "console": "internalConsole",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

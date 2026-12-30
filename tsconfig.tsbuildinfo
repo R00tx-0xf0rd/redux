@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/editbox/editbox.tsx","./src/components/user/periodtabs.tsx","./src/components/user/user.tsx","./src/components/user/yearselect.tsx","./src/components/user/index.ts","./src/hooks/usefetch.tsx"],"errors":true,"version":"6.0.3"}
