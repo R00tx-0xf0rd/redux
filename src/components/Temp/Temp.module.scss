@@ -1,0 +1,67 @@
+.container {
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.month-row {
+  margin-bottom: 24px;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+}
+
+.tables-row {
+  display: flex;
+  gap: 16px;
+}
+
+.table,
+.table-compare {
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 3px 8px;
+    border: 1px solid #999;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f0f0f0;
+    font-weight: 600;
+  }
+
+  .name-col {
+    text-align: left;
+    min-width: 130px;
+    background: #fafafa;
+  }
+
+  .row-total {
+    font-weight: 700;
+    background: #f0f0f0;
+  }
+}
+
+.table-compare {
+  th,
+  td {
+    min-width: 60px;
+  }
+
+  td {
+    font-weight: 500;
+  }
+
+  .up {
+    color: #c00;
+  }
+
+  .down {
+    color: #080;
+  }
+}

@@ -1,10 +1,10 @@
-import type { PeriodType } from "@/store/slices/periodTypes";
+import type { Period } from "@/store/slices/periodTypes";
 import { computedFields, paramsWithNorm } from "@/utils/constants";
 import { yearPair } from "@/utils/mock";
 
 const CURRENT_YEAR = 2024;
 
-type Row = PeriodType;
+type Row = Period;
 type NormKey = (typeof paramsWithNorm)[number];
 
 type RowResult = {

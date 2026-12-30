@@ -1,9 +1,9 @@
 import { yearPair } from "@/utils/mock";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import type { PeriodType } from "./periodTypes";
+import type { Period } from "./periodTypes";
 
 type StatePeriod = {
-  periods?: PeriodType[];
+  periods?: Period[];
   status: "idle" | "pending" | "loading" | "reject";
 };
 

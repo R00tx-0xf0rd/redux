@@ -1,4 +1,4 @@
-import type { PeriodType as Period } from "@/store/slices/periodTypes";
+import type { Period } from "@/store/slices/periodTypes";
 import { computedFields, paramsWithNorm } from "@/utils/constants";
 import { yearPair } from "@/utils/mock";
 
