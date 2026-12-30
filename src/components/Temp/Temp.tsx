@@ -81,13 +81,11 @@ const MonthTable = ({ label, data }: MonthTableProps) => {
 type ComparisonTableProps = {
   current: RowResult["current"];
   prev: RowResult["prev"];
-  sparkData: { month: string; [key: string]: number }[];
 };
 
 const ComparisonTable = ({
   current,
   prev,
-  sparkData,
 }: ComparisonTableProps) => {
   const metrics: NormKey[] = Object.keys(current.metrics) as NormKey[];
 
@@ -117,8 +115,8 @@ const ComparisonTable = ({
               <td>{isUp ? "↑" : isDown ? "↓" : "—"}</td>
               <td>
                 <Sparkline
-                  data={sparkData}
-                  key_={key}
+                  prevVal={prevVal}
+                  curVal={curVal}
                   color={COLORS[index % COLORS.length]}
                 />
               </td>
@@ -146,11 +144,6 @@ const ComparisonTable = ({
   );
 };
 
-type ChartData = {
-  month: string;
-  [key: string]: number | string;
-};
-
 const Temp = () => {
   const currentYear = 2024;
   const prevYear = 2023;
@@ -161,15 +154,9 @@ const Temp = () => {
 
   if (!data?.length) return null;
 
-  const sparkData: ChartData[] = data.map((item) => {
-    const point: ChartData = { month: MONTH_NAMES[item.month - 1] };
-    Object.keys(item.current.metrics).forEach((key) => {
-      const curVal = item.current.metrics[key as NormKey].percentHours;
-      const prevVal = item.prev.metrics[key as NormKey].percentHours;
-      point[key] = Number((curVal - prevVal).toFixed(2));
-    });
-    return point;
-  });
+  const chartData = data.map((item) => ({
+    month: MONTH_NAMES[item.month - 1],
+  }));
 
   const metrics: NormKey[] = Object.keys(data[0].current.metrics) as NormKey[];
 
@@ -186,7 +173,6 @@ const Temp = () => {
             <ComparisonTable
               current={item.current}
               prev={item.prev}
-              sparkData={sparkData}
             />
           </div>
         </div>
@@ -195,23 +181,30 @@ const Temp = () => {
       <h3>Динамика разностей по месяцам</h3>
       <div className={styles.chart}>
         <ResponsiveContainer width="100%" height={400}>
-          <LineChart data={sparkData}>
+          <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip />
             <Legend />
-            {metrics.map((key, index) => (
-              <Line
-                key={key}
-                type="monotone"
-                dataKey={key}
-                name={FIELD_NAMES[key] || key}
-                stroke={COLORS[index % COLORS.length]}
-                strokeWidth={2}
-                dot={{ r: 4 }}
-              />
-            ))}
+            {metrics.map((key, index) => {
+              const lineData = data.map((item) => ({
+                month: MONTH_NAMES[item.month - 1],
+                val: item.current.metrics[key as NormKey].percentHours - item.prev.metrics[key as NormKey].percentHours,
+              }));
+              return (
+                <Line
+                  key={key}
+                  type="monotone"
+                  data={lineData}
+                  dataKey="val"
+                  name={FIELD_NAMES[key] || key}
+                  stroke={COLORS[index % COLORS.length]}
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                />
+              );
+            })}
           </LineChart>
         </ResponsiveContainer>
       </div>
