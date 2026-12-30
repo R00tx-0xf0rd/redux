@@ -1,11 +1,11 @@
 import type { RootState } from "@/store";
-import { normParamsSelector } from "@/store/slices/periodSelectors";
+import { selectYearMetrics } from "@/utils/metricsSelector";
 import { useSelector } from "react-redux";
 
 const Temp = () => {
   // console.log("mounted");
 
-  const selector = useSelector((s: RootState) => normParamsSelector(s, 2024));
+  const selector = useSelector((s: RootState) => selectYearMetrics(s, 2024));
   if (selector?.length === 0) {
     return;
   }

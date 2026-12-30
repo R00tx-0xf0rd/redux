@@ -1,5 +1,6 @@
 import type { RootState } from "@/store";
 // import type { Period } from "@/types/times";
+import type { PeriodType as Period } from "@/store/slices/periodTypes";
 import { computedFields, paramsWithNorm } from "@/utils/constants";
 import { createSelector } from "@reduxjs/toolkit";
 
@@ -41,7 +42,7 @@ const computeTotal = (row: Period): number => {
 };
 
 const selectRaw = (state: RootState, _year: number): Period[] =>
-  state.times.data ?? EMPTY;
+  state.periods ?? EMPTY;
 
 export const selectYearMetrics = createSelector(
   [selectRaw, (_state: RootState, year: number) => year],
